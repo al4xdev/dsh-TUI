@@ -87,6 +87,7 @@ import { readProjections, type ProjectionRegistryLike } from '../activity-store.
 import type { SubagentTokenTotals } from '../../adapter/ports/channel-view.js'
 import { createSubagentProjection, subagentTokenTotalsOf, TOKEN_USAGE_PROJECTION_KEY, type SubagentsServiceView } from './subagent-projection.js'
 import { readChildLastUsage, readChildTokenTotals, readChildTranscriptPage, type ChildPersistenceSource, type ChildProjectionCacheSource, type ChildProjectionRegistrySource, type ChildTranscriptCapture } from './subagent-transcript.js'
+import { bindHostedQuestionAgents } from '../questions-answerer.js'
 import { DSH_BACKEND_LABEL, type ChannelLaunchOptions } from './state.js'
 import { sessionWorkingDirectory } from '../../channel/working-directory.js'
 import { ensureUpstreamRetry } from './upstream-retry.js'
@@ -197,6 +198,13 @@ export function attachDshExtensions(
       return roster?.get?.(sessionId)
     },
     warn: message => (ctx as { logger?: { warn?: (message: string) => void } }).logger?.warn?.(message),
+  }))
+  owner.own(bindHostedQuestionAgents(state, agentId => {
+    if (!owner.current()) return false
+    for (const handle of backgroundHandles.values()) {
+      if (String(handle.agent.id) === agentId) return true
+    }
+    return false
   }))
   let backgroundCurrentAction!: () => Promise<BackgroundResult>
   let agentView!: ReturnType<typeof createAgentViewProjection>
