@@ -882,6 +882,15 @@ export async function resolveTuiUpdateTarget(signal?: AbortSignal): Promise<TuiU
   return { kind: 'update', current: currentVersion, latest, ...(authoritative === undefined ? {} : { authoritative }) }
 }
 
+/** Config `updateCheck`; gates only the automatic probes, never `/update`. */
+let automaticUpdateCheck = true
+
+/** Set at boot from the plugin config, and again when the package entry's
+ *  DSH row attaches (that boot starts on schema defaults). */
+export function setAutomaticUpdateCheck(enabled: boolean): void {
+  automaticUpdateCheck = enabled
+}
+
 /**
  * Coalesce concurrent / back-to-back startup update probes (plugin.ts and
  * Chat.tsx both query during mount) into a single registry request.
@@ -895,6 +904,12 @@ const TUI_UPDATE_CHECK_COALESCE_MS = 30_000
  * or blocks the interactive TUI.
  */
 export function checkForTuiUpdate(): Promise<TuiUpdateInfo | undefined> {
+  if (!automaticUpdateCheck) return Promise.resolve(undefined)
+  // Re-read after the network round-trip, on every caller of a coalesced probe:
+  // on the package entry the row's `updateCheck: false` usually lands while the
+  // registry is answering.
+  const gated = (promise: Promise<TuiUpdateInfo | undefined>) =>
+    promise.then(info => (automaticUpdateCheck ? info : undefined))
   const key = isStandaloneRuntime() ? 'standalone' : resolveRegistryBase()
   const now = Date.now()
   if (
@@ -902,7 +917,7 @@ export function checkForTuiUpdate(): Promise<TuiUpdateInfo | undefined> {
     && inflightTuiUpdateCheck.key === key
     && now - inflightTuiUpdateCheck.at < TUI_UPDATE_CHECK_COALESCE_MS
   ) {
-    return inflightTuiUpdateCheck.promise
+    return gated(inflightTuiUpdateCheck.promise)
   }
   const promise = (async (): Promise<TuiUpdateInfo | undefined> => {
     // Callers start this during the first render; the first `fetch()` loads
@@ -920,7 +935,7 @@ export function checkForTuiUpdate(): Promise<TuiUpdateInfo | undefined> {
       : undefined
   })()
   inflightTuiUpdateCheck = { key, at: now, promise }
-  return promise
+  return gated(promise)
 }
 
 interface ProcessOptions {
