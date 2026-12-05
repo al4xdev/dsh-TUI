@@ -813,8 +813,8 @@ export const TIPS: readonly Tip[] = [
   {
     id: 'pit-unknown-cmd',
     group: 'pitfalls',
-    zh: '未知命令会作为普通消息发给模型',
-    en: 'Unknown commands are sent to the model as plain messages',
+    zh: '未知命令会作为普通消息发给模型；在 /settings 关闭 sendUnknownCommands 可拒发',
+    en: 'Unknown commands go to the model as plain text; turn off sendUnknownCommands in /settings to refuse',
   },
   {
     id: 'pit-preset-lock',

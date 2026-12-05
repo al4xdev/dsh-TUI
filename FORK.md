@@ -73,3 +73,14 @@ in the composer and on the launchpad without sending it. `Esc`/`Ctrl+C` cancels;
 on the launchpad `Ctrl+Z` restores the previous draft. Without the addon,
 `Ctrl+G` keeps the external-editor action. Upstream has no draft-editing seam
 for plugins yet, and `Ctrl+G` is reserved for built-ins.
+
+### `sendUnknownCommands: false`
+
+A `/settings` boolean (default `true`, the upstream behavior). Off, a line that
+starts with an unknown `/name` (also `/Model`, `/ação`, `/x:y`) is refused with
+"no such command, not sent" in the composer and on the launchpad instead of
+reaching the model, so a typo never lands in the conversation; the draft stays.
+Paths, a pasted `/* comment`, mid-line mentions, built-ins, plugin commands and
+skills are unaffected, and a leading space sends any line as text. Upstream
+candidate: the same commit without this note sits on branch
+`feat/unknown-commands-setting`, based on `upstream/main`.

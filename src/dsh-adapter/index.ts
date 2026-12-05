@@ -212,6 +212,10 @@ export interface Config {
    *  Off by default; requires a Nerd Font Mono, otherwise the glyphs are
    *  boxes. */
   nerdFontIcons?: boolean
+  /** Unknown slash commands (settings `dsh-tui.sendUnknownCommands`): a
+   *  `/name` line that names no command or skill goes to the model as a
+   *  plain message (default). `false` refuses it and keeps the draft. */
+  sendUnknownCommands?: boolean
   /** Code-frame shape (settings `dsh-tui.codeFrameStyle`): `light`
    *  (default) is the open rail frame — corner + language label on top,
    *  a left rail with one padding column per row, no right wall or
@@ -396,6 +400,7 @@ export const Config: Schema<Config, RuntimeConfig<Config>> = editableConfig<Conf
   jumpBack: Schema.boolean(),
   mermaidDiagrams: Schema.boolean().default(true),
   nerdFontIcons: Schema.boolean().default(false),
+  sendUnknownCommands: Schema.boolean().default(true),
   codeFrameStyle: Schema.union(['light', 'full']),
   mathRendering: Schema.union(['auto', 'image', 'unicode', 'source']),
   mathImageScale: Schema.union(['auto', 'large', 'xlarge']),

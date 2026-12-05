@@ -288,6 +288,14 @@ export const SETTING_DEFINITIONS = {
       { value: 'hidden', label: 'Hidden', descriptions: { zh: '隐藏' } },
     ],
   },
+  'sendUnknownCommands': {
+    label: 'Send unknown /commands to the model',
+    descriptions: { zh: '未知 /命令发给模型' },
+    group: 'conversation',
+    hint: 'On (default): a message that starts with a /name that is no command, plugin command or skill is sent to the model as plain text. Off: it is refused with "no such command" and the draft stays, so a mistyped command (/modle, /Model, /ação) never reaches the conversation. Paths such as /home/…, a command mentioned later in the line, and a line that starts with a space are always sent. Applies immediately.',
+    hintDescriptions: { zh: '开启（默认）：以 /名称 开头、但不是命令、插件命令或技能的消息，作为普通文本发给模型。关闭：拒绝发送并提示「没有这个命令」，草稿保留，打错的命令（/modle、/Model、/ação）不会进入对话。/home/… 这样的路径、句中提到的命令、以空格开头的行始终照常发送。立即生效。' },
+    kind: 'boolean',
+  },
   'sidePanel.open': {
     label: 'Side panel starts open',
     descriptions: { zh: '启动时展开侧栏' },
