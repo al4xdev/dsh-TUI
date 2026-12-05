@@ -5,9 +5,6 @@ atomic commits. Each commit owns one feature so it can be dropped when upstream
 absorbs it. Keep fork notes here, not in `README.md`/`README_ZH.md`: those files
 change upstream on every release and would conflict.
 
-Previous history (before the v0.19 rebuild): `backup/custom-20261109`, and the
-same tree as one commit: `backup/custom-squash-20261109`.
-
 ## Updating from upstream
 
 ```sh
