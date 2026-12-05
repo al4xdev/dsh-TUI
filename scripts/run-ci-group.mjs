@@ -1093,6 +1093,9 @@ const GROUPS = {
 // 真实 Chat 挂在非 DSH channel 上：斜杠菜单/Tab 只列后端支持的命令，键入不可用命令
 // 给提示，不发给模型（运行中也不 steer）。
     ["verify-backend-chat", ['node', '--import', 'tsx/esm', 'scripts/verify-backend-chat.tsx']],
+// sendUnknownCommands：默认未知 /名称 仍作普通文本发给模型；关闭后输入框（Enter 与运行中
+// steer）和启动页都拒发并保留草稿，路径与句中提及照常发送，内置命令不受影响。
+    ["verify-unknown-commands", ['node', '--import', 'tsx/esm', 'scripts/verify-unknown-commands.tsx']],
 // /plan 参数在屏内的归一化（#1371）：补全目录自己的 `on` 令牌必须以裸命令离开屏幕，
 // `off` 与 `/plan <message>` 原样透传，裸 `/plan` 仍开 on/off 选择器。
     ["verify-plan-argument-normalization", ['node', '--import', 'tsx/esm', 'scripts/verify-plan-argument-normalization.tsx']],

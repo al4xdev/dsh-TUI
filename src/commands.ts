@@ -453,6 +453,23 @@ export function parseCommandName(
 }
 
 /**
+ * The unknown command a line would invoke, for `sendUnknownCommands: false`:
+ * the line starts with `/` and a letter of any case or script, has no further
+ * `/` before whitespace or the end, and names nothing in `known` nor a local
+ * or hidden command. Wider than {@link parseCommandName} on purpose, so typos
+ * such as `/Model` or `/ação` are caught too, while `/home/user`, a pasted
+ * `/* comment` and a line that starts with a space stay text for the model.
+ * @param line - Submitted text, untrimmed.
+ * @param known - Merged command catalog (local, registry and skill entries).
+ * @returns The unknown name, or undefined when the line is not refused.
+ */
+export function unknownCommandName(line: string, known: readonly { readonly name: string }[]): string | undefined {
+  const name = /^\/(\p{L}[^\s/]*)(?=\s|$)/u.exec(line)?.[1]
+  if (name === undefined || isLocalCommandName(name) || known.some(command => command.name === name)) return undefined
+  return name
+}
+
+/**
  * Whether the input names a local command. Local commands must never be sent
  * to the model when typed alone; trailing whitespace is legal.
  * @param input - Candidate command line (slash optional).

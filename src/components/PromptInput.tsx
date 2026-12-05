@@ -38,8 +38,9 @@ import type {
 import type { TranscriptImage } from '../dsh-adapter/transcript-images.js'
 import type { TuiMentionHost } from '../dsh-adapter/mention-providers.js'
 import type { AttachedContext } from '../adapter/ports/channel-view.js'
-import { isBootSafeCommand, isHiddenCommandName, isLocalCommandName, isUnavailableLocalCommand, parseCommandName, workingHoldOf } from '../commands.js'
+import { isBootSafeCommand, isHiddenCommandName, isLocalCommandName, isUnavailableLocalCommand, parseCommandName, unknownCommandName, workingHoldOf } from '../commands.js'
 import { appendHistory, HISTORY_LIMIT, historyProjectKey, loadHistoryOldestFirst } from '../history.js'
+import { getSendUnknownCommands } from '../tuiDisplayPrefs.js'
 import { mentionAtCaret } from '../utils/mentions.js'
 import {
   mergeMentionCandidates,
@@ -2116,10 +2117,20 @@ export function PromptInput({
    * at all. Hidden commands are recognized even though they are intentionally
    * absent from the suggestion/help catalogs.
    */
+  // Default: an unknown `/name` line is plain text for the model. With
+  // sendUnknownCommands off it is refused in tryRunCommand, the one
+  // chokepoint for Enter, steer and Ctrl+Enter, and the draft stays.
+  const refuseUnknownCommand = (text: string): boolean => {
+    const name = getSendUnknownCommands() ? undefined : unknownCommandName(text, channel.commandList)
+    if (name === undefined) return false
+    channel.notify(t('command-not-found-kept', { name }), { color: 'warning', timeoutMs: 4000 })
+    return true
+  }
+
   const tryRunCommand = (text: string): boolean => {
     if (!text.startsWith('/')) return false
     const parsed = parseCommandName(text)
-    if (parsed === undefined) return false
+    if (parsed === undefined) return refuseUnknownCommand(text)
     // Not ready (`ChannelUi.ready`): only boot-safe commands run; the rest
     // are refused before dispatch so the draft stays. The one chokepoint.
     if (channel.ready === false && !isBootSafeCommand(parsed.name)) {
@@ -2143,7 +2154,7 @@ export function PromptInput({
     // (the service-gated `/team`): a typed name is still this app's command,
     // never text for the model. Backend-unavailable locals were refused above.
     const known = command !== undefined || isHiddenCommandName(parsed.name) || isLocalCommandName(parsed.name)
-    if (!known) return false
+    if (!known) return refuseUnknownCommand(text)
     const generation = syncImageGeneration()
     const revision = draftRevisionRef.current
     const editSequence = inputEditSequenceRef.current

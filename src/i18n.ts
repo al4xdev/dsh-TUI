@@ -914,6 +914,7 @@ const dict = {
   'esc-again-clear': { zh: '再次按 Esc 清空', en: 'Press Esc again to clear' },
   'new-session-started': { zh: '已新建会话', en: 'New session started' },
   'command-not-found': { zh: '/{{name}}：没有这个命令', en: '/{{name}}: no such command' },
+  'command-not-found-kept': { zh: '/{{name}}：没有这个命令，未发送。以空格开头可作为文本发送', en: '/{{name}}: no such command, not sent. Start with a space to send it as text' },
   'command-images-unsupported': {
     zh: '/{{name}} 不接受图片；草稿已保留',
     en: '/{{name}} does not accept images; the draft was preserved',

@@ -99,7 +99,7 @@ dsh-tui
 
 - Every command supports **Tab completion** (for commands with arguments,
   type `/命令 ` first, then Tab).
-- Non-command input is a normal message. **Unknown commands are sent to the model as plain messages**.
+- Non-command input is a normal message. **Unknown commands are sent to the model as plain messages**; turn off `sendUnknownCommands` in `/settings` to refuse them and keep the draft instead.
 
 ## 2. Keymap quick reference
 
