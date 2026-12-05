@@ -444,6 +444,17 @@ export const getNerdFontIcons = nerdFontIconsStore.get
 export const applyNerdFontIcons = nerdFontIconsStore.apply
 
 /**
+ * Whether a line that starts like a command (`/name …`) but names no command,
+ * plugin command or skill is sent to the model as a plain message (settings
+ * `dsh-tui.sendUnknownCommands`, default on, the long-standing behavior).
+ * Off refuses it at submit and keeps the draft, so a mistyped command never
+ * lands in the conversation. Read at submit time.
+ */
+const sendUnknownCommandsStore = createLiveSetting<boolean>(true, value => value !== false)
+export const getSendUnknownCommands = sendUnknownCommandsStore.get
+export const applySendUnknownCommands = sendUnknownCommandsStore.apply
+
+/**
  * How LaTeX math in replies renders (settings `dsh-tui.mathRendering`):
  * `auto` picks the best available backend (today the Unicode renderer),
  * `image` typesets complete block formulas as terminal images where the

@@ -125,7 +125,7 @@ import { listThemeCatalog } from '../themeCatalog.js'
 import { AUTO_THEME_NAME, getAutoThemeBase } from '../theme.js'
 import { FRAME_PRESETS, PRESET_NAMES } from '../components/activityFrames.js'
 import { btwThreads } from '../components/sidePanel/btw/threads.js'
-import { getBtwContextBudget, getBtwContextTurns } from '../tuiDisplayPrefs.js'
+import { getBtwContextBudget, getBtwContextTurns, getSendUnknownCommands } from '../tuiDisplayPrefs.js'
 import { isValidSessionColor, SESSION_COLOR_NAMES } from '../terminal-utils/sessionColors.js'
 import { openExternal, openFile, revealInFileManager } from '../utils/openExternal.js'
 import { resolveTargetPath } from '../utils/fileTarget.js'
@@ -145,7 +145,7 @@ import { markOnboardingDone } from '../onboardingPrefs.js'
 import { Launchpad, launchpadVisible, type LaunchpadAction } from './Launchpad.js'
 import { resolveLaunchpadActions } from '../components/launchpadActions.js'
 import { appendHistory } from '../history.js'
-import { isBootSafeCommand, isHiddenCommandName, isLocalCommandName, isUnavailableLocalCommand, parseCommandName } from '../commands.js'
+import { isBootSafeCommand, isHiddenCommandName, isLocalCommandName, isUnavailableLocalCommand, parseCommandName, unknownCommandName } from '../commands.js'
 import { extendTrajectory, projectWave, type TrajBuild } from '../dsh-adapter/trajectory/index.js'
 import { miniWakeWidth } from '../components/trajectory/MiniWake.js'
 import { readTrajectorySeen, writeTrajectorySeen } from '../trajectoryPrefs.js'
@@ -3333,6 +3333,11 @@ export function Chat({
       isLocalCommandName(parsed.name) || isHiddenCommandName(parsed.name) || command !== undefined
     )
     const modelRoutedSkill = command?.skill === true && command.external !== true
+    // Same refusal as the composer's tryRunCommand, before the draft is
+    // consumed. Read untrimmed, so a leading space sends the line as text
+    // here too, as the notice says.
+    const unknownName = knownCommand || getSendUnknownCommands() ? undefined : unknownCommandName(submit, channel.commandList)
+    if (unknownName !== undefined) return t('command-not-found-kept', { name: unknownName })
     // Match the composer's image admission before consuming the draft.
     if (knownCommand && images.length > 0 && !modelRoutedSkill && command?.acceptsImages !== true) {
       return t('command-images-unsupported', { name: parsed.name })
