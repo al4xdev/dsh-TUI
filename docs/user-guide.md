@@ -581,7 +581,7 @@ dsh-TUI 不预装通用技能；`/skills` 浏览 DSH 发现的技能，可直调
 - 默认关：tokens、tps、gitBranch、sessionTitle、sessionId、mode、activity、trajectory。
 
 **Row 3 — 提示 / 工作活动 + 迷你轨迹条**
-- 空闲显示 `? for shortcuts`、运行中 `esc to interrupt`、选择中 `esc to return to input`。
+- 空闲显示 `? for shortcuts`、运行中 `esc to interrupt (confirm)`（Esc 先确认：y 中断、n/Esc 继续；Ctrl+C 与 Ctrl+Enter 仍立即中断）、选择中 `esc to return to input`。
 - 空闲还显示 working-activity 动画帧（`statusBar.activity` 开），上下文 ≥80% 琥珀、≥95% 红（与 ctx 字段同一占用读数）。
 - 右侧**迷你轨迹条 MiniWake**（`statusBar.trajectory`，默认关）：会话投影为密度字形，颜色区分通道，失败列染红；
   窄屏降格/隐藏。

@@ -541,6 +541,8 @@ function peekKey(image: TranscriptImage, title: string | undefined): string {
 /** Distinguishes reveal keyspaces of concurrently mounted Chat roots. */
 let revealRootSequence = 0
 
+const ESC_CONFIRM_MS = 5_000
+
 export function Chat({
   channel,
   questionStore,
@@ -5371,6 +5373,26 @@ export function Chat({
    */
   const interruptWatchdogRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const interruptWarnedRef = React.useRef(false)
+  const escConfirmUntilRef = React.useRef(0)
+  const interruptFromEsc = (): void => {
+    const undocked = channel.pending.some(item => item.docked !== true)
+    if (undocked) {
+      // Docking is Esc's documented meaning for queued rows, and it starts
+      // its own interrupt; keep it even while a plain abort is in flight.
+      if (channel.interruptAndDock() === 0 && !channel.cancelPending) channel.cancel()
+    } else if (channel.cancelPending) {
+      // The abort is already in flight: `cancel()`/`interruptAndDock()`
+      // ignore repeats by contract, so answer the press instead of
+      // swallowing it. Past the watchdog window the turn is wedged, and
+      // the warning names `/restart` (allowed mid-turn) as the way out.
+      channel.notify(t(interruptWarnedRef.current ? 'interrupt-stuck' : 'interrupt-pending'), {
+        color: 'warning',
+        timeoutMs: interruptWarnedRef.current ? 10_000 : 4_000,
+      })
+    } else {
+      channel.cancel()
+    }
+  }
   const clearInterruptWatchdog = React.useCallback((): void => {
     if (interruptWatchdogRef.current !== null) clearTimeout(interruptWatchdogRef.current)
     interruptWatchdogRef.current = null
@@ -6282,6 +6304,18 @@ export function Chat({
       }
       return
     }
+    if (escConfirmUntilRef.current > 0) {
+      const live = Date.now() < escConfirmUntilRef.current && channel.working
+      const answer = key.ctrl || key.meta || key.super ? '' : input.toLowerCase()
+      if (live && (answer === 'y' || answer === 'n' || key.escape)) {
+        escConfirmUntilRef.current = 0
+        if (answer === 'y') interruptFromEsc()
+        else channel.notify(t('esc-interrupt-dismissed'), { color: 'warning', timeoutMs: 2_000 })
+        event.stopImmediatePropagation()
+        return
+      }
+      escConfirmUntilRef.current = 0
+    }
     if (actionMatches('trajectory', input, key)) {
       // The trajectory scene key (default Ctrl+T) opens it at any point in
       // the session.
@@ -6342,22 +6376,11 @@ export function Chat({
       // vim mode (either submode) yields: there Esc is a MODE key (INSERT→
       // NORMAL, NORMAL = no-op/cancel pending d) and the prompt owns it;
       // interrupting still works via Ctrl+C / Ctrl+Enter.
-      const undocked = channel.pending.some(item => item.docked !== true)
-      if (undocked) {
-        // Docking is Esc's documented meaning for queued rows, and it starts
-        // its own interrupt; keep it even while a plain abort is in flight.
-        if (channel.interruptAndDock() === 0 && !channel.cancelPending) channel.cancel()
-      } else if (channel.cancelPending) {
-        // The abort is already in flight: `cancel()`/`interruptAndDock()`
-        // ignore repeats by contract, so answer the press instead of
-        // swallowing it. Past the watchdog window the turn is wedged, and
-        // the warning names `/restart` (allowed mid-turn) as the way out.
-        channel.notify(t(interruptWarnedRef.current ? 'interrupt-stuck' : 'interrupt-pending'), {
-          color: 'warning',
-          timeoutMs: interruptWarnedRef.current ? 10_000 : 4_000,
-        })
+      if (channel.cancelPending && !channel.pending.some(item => item.docked !== true)) {
+        interruptFromEsc()
       } else {
-        channel.cancel()
+        escConfirmUntilRef.current = Date.now() + ESC_CONFIRM_MS
+        channel.notify(t('esc-interrupt-confirm'), { color: 'warning', timeoutMs: ESC_CONFIRM_MS })
       }
       event.stopImmediatePropagation()
     } else if (

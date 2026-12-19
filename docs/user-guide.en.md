@@ -648,7 +648,7 @@ An empty session shows the whale logo area at the top (scrolls away with the con
 - Default off: tokens, tps, gitBranch, sessionTitle, sessionId, mode, activity, trajectory.
 
 **Row 3 — hints / working activity + mini trace bar**
-- Idle shows `? for shortcuts`, running `esc to interrupt`, selecting `esc to return to input`.
+- Idle shows `? for shortcuts`, running `esc to interrupt (confirm)` (Esc asks "y interrupt · n/Esc keep going"; Ctrl+C and Ctrl+Enter interrupt immediately), selecting `esc to return to input`.
 - Idle also shows the working-activity animation (`statusBar.activity` on), context ≥80% amber, ≥95% red (the same occupancy reading as the ctx field).
 - Right-side **mini trace bar MiniWake** (`statusBar.trajectory`, default off): session projected as density glyphs, color per channel, failures red;
   degrades/hides on narrow screens.
